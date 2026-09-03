@@ -1,0 +1,100 @@
+#pragma once
+
+#include <vector>
+#ifndef TILE
+#define TILE
+class Tile {
+
+
+	//Defined in linkTiles.cpp
+	static void cornerNW(int position, int down, const std::vector<Tile>& allTiles);
+	static void wallN(int position, int down, const std::vector<Tile>& allTiles);
+	static void cornerNE(Tile a);
+	static void wallW(int position, int down, const std::vector<Tile>& allTiles);
+	static void center(int position, int down, const std::vector<Tile>& allTiles);
+	static void wallE(Tile a);
+	static void cornerSW(Tile a);
+	static void wallS(Tile a);
+	static void cornerSE(Tile a);
+
+	static void linkEast(const Tile &a, Tile c);
+	static void linkSouth(const Tile &a, Tile c, const std::vector<Tile> &allTiles);
+	static void linkSouthEast(const Tile &a, Tile c, const std::vector<Tile> &allTiles);
+	static void unlinkTile(Tile a, std::vector<Tile> allTiles);
+
+public:
+	static void link(const std::vector<Tile>& allTiles, int l, int h);
+
+
+	    //Defined in Board
+	static Tile getN(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getNE(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getE(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getSE(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getS(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getSW(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getW(const Tile& a, const std::vector<Tile> &allTiles);
+	static Tile getNW(const Tile& a, const std::vector<Tile> &allTiles);
+    static Tile getDir(const Tile& a, int dir, const std::vector<Tile> &allTiles);
+    static void linkDir(Tile a, int dir, Tile c);
+
+
+
+	//Defined in Tile
+	Tile();
+	static Tile makeoOB();
+	static Tile getTile(int x, int y, int length, const std::vector<Tile> &allTiles);
+
+
+
+	//vars saved as part of the class
+
+    //Tile index number
+    int index;
+
+    //every linked tile and index number.
+	int North;
+	int NorthEast;
+	int East;
+	int SouthEast;
+	int South;
+	int SouthWest;
+	int West;
+	int NorthWest;
+
+    //object on tile
+    //0 is blank, 1 is bomb, 2 is superbomb, 3-4 is treasure
+		//Future gimmicks might add more, not something to code in here.
+    int obj;
+
+    //x,y on the board.
+    //Might as well save it. Makes some functions easier.
+    int x;
+    int y;
+
+    //Basic bools with self-explanatory titles.
+    bool isExit;
+    bool isEntrance;
+    bool inBounds;
+    bool isPlayer;
+    bool isBomb;
+    bool isSuperBomb;
+	bool bombReveal;
+
+	//Planned to be flipped by Pathfinder
+	bool isRevealed;
+
+
+    //saved for now, might be important later.
+    int wallType;
+    bool mainPath;
+    bool canReach;
+
+
+
+
+
+};
+
+
+#endif //TILE
