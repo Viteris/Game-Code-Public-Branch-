@@ -1,0 +1,50 @@
+[
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\Board.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\Board.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/Board.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/Board.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\BoardGenerator.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\BoardGenerator.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/BoardGenerator.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/BoardGenerator.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\LinkBoard.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\LinkBoard.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/LinkBoard.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/LinkBoard.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\MainMechanics.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\MainMechanics.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/MainMechanics.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/MainMechanics.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\rng.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\rng.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/rng.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/rng.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\Tile.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\Tile.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/Tile.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/Tile.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\WorldMechanics.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\WorldMechanics.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/WorldMechanics.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/WorldMechanics.cpp.obj"
+},
+{
+  "directory": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug",
+  "command": "C:\\PROGRA~1\\JETBRA~1\\CLION2~1.3\\bin\\mingw\\bin\\G__~1.EXE -IC:/Users/ryanh/OneDrive/Documents/repos/Jivel/. -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles\\Jivel.dir\\WorldTricks.cpp.obj -c C:\\Users\\ryanh\\OneDrive\\Documents\\repos\\Jivel\\WorldTricks.cpp",
+  "file": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/WorldTricks.cpp",
+  "output": "C:/Users/ryanh/OneDrive/Documents/repos/Jivel/cmake-build-debug/CMakeFiles/Jivel.dir/WorldTricks.cpp.obj"
+}
+]
