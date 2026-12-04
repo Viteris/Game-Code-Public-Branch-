@@ -116,3 +116,22 @@ std::vector<int> Tile::getAllDirections(const Tile& a) {
 	return allDirections;
 }
 
+//Copies every part of a tile, except tile location.
+//Links and index rarely need to be copied.
+void Tile::copyInfo(const Tile& a) {
+	obj = a.obj;
+	flags = a.flags;
+	isExit = a.isExit;
+	isEntrance = a.isEntrance;
+	inBounds = a.inBounds;
+	isPlayer = a.isPlayer;
+	isBomb = a.isBomb;
+	isSuperBomb = a.isSuperBomb;
+	pathReveal = a.pathReveal;
+	objReveal = a.objReveal;
+	mainPath = a.mainPath;
+	canReach = a.canReach;
+	freeSwitch = a.freeSwitch;
+	freeVar = a.freeVar;
+}
+

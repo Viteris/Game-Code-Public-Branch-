@@ -15,28 +15,28 @@ All building up to the public function Link
 //Link two Tiles by index and pointer
 void Tile::linkDir(Tile a, const int dir, Tile c) {
 	switch (dir) {
-		case 1:
+		case dirNorth:
 			a.North = c.index;
 			c.South = a.index;
-		case 2:
+		case dirNorthEast:
 			a.NorthEast = c.index;
 			c.SouthWest = a.index;
-		case 3:
+		case dirEast:
 			a.East = c.index;
 			c.West = a.index;
-		case 4:
+		case dirSouthEast:
 			a.SouthEast = c.index;
 			c.NorthWest = a.index;
-		case 5:
+		case dirSouth:
 			a.South = c.index;
 			c.North = a.index;
-		case 6:
+		case dirSouthWest:
 			a.SouthWest = c.index;
 			c.NorthEast = a.index;
-		case 7:
+		case dirWest:
 			a.West = c.index;
 			c.East = a.index;
-		case 8:
+		case dirNorthWest:
 			a.NorthWest = c.index;
 			c.SouthEast = a.index;
 
@@ -45,7 +45,7 @@ void Tile::linkDir(Tile a, const int dir, Tile c) {
 };
 
 //I already had access to the directions, so I thought, 'Why not set both directions at the same time!'
-//Which exploded into 'Why not link everything I can based on what the current Tile knows'.
+//Which exploded into 'Why not link everything I can, based on what the current Tile knows'.
 //...Now the entire function is linked almost exclusively by connecting the SouthEast corner to the grid.
 
 //Mostly only used in the first row

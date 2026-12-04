@@ -1,6 +1,6 @@
 //Merges all Board.cpp files into main.cpp
 #include "Board - Items.cpp"
-#include "Board - Path.cpp"
+#include "Board - Mechanics.cpp"
 
 //Default board, to be customized by other functions.
 Board::Board() {
@@ -8,7 +8,6 @@ Board::Board() {
 	Entrance = 0;
 	Exit = 0;
 	playerLocation = 0;
-	simple = true;
 	Length = 0;
 	Height = 0;
 	direction = 1;
@@ -24,7 +23,6 @@ Board::Board(const int l, const int h) {
 	Entrance = 0;
 	Exit = 0;
 	playerLocation = 0;
-	simple = true;
 	Length = l;
 	Height = h;
 	direction = 1;
@@ -184,8 +182,10 @@ switch (type) {
 }
 	//Exit is always along sh
 	Board b;
-	if (odd(direction)) {Board(sh, ln);}
-	else {Board(ln, sh);}
+	if (odd(direction))
+		{ b = Board(sh, ln); }
+	else
+		{ b = Board(ln, sh); }
 
 	b.setExit(ln, sh);
 	b.generatePath(b.allTiles.at(b.Entrance));
@@ -198,7 +198,8 @@ switch (type) {
 	int superBombType = 0;
 	if(difficulty >= superRange) {
 		superBombType = 1;
-		if (meanSuperRange >= difficulty) {superBombType = 2;};
+		if (meanSuperRange >= difficulty)
+			{ superBombType = 2; };
 	};
 
 	b.generateBombs(bombs, superBombType);
@@ -225,7 +226,7 @@ int Board::tryMovePlayer(const int dir) {
 	//Object on tile you tried moving to.
 	//Superbomb still lets you move onto the space.
 	if (dest.obj > 0 && !dest.isSuperBomb)
-		{ return dest.obj; }
+		{ interact(0,dest.obj); }
 	//Out of bounds, return -1.
 	if (!dest.inBounds)
 		{ return -1; }
@@ -235,7 +236,7 @@ int Board::tryMovePlayer(const int dir) {
 	playerLocation = dest.index;
 	loc.isPlayer = false;
 	dest.isPlayer = true;
-	/*Handle animation?*/
+	//TODO Handle animation?
 	return 0;
 };
 
@@ -268,77 +269,7 @@ Tile Board::getTile(const int x, const int y) const {
 	return getTile(location);
 }
 
-int Board::calculateDangerLevel(const Tile& t) const {
 
-	//Bombs hide the tile's danger level, but reveal the bomb.
-	//The unique case Superbomb needs to be checked first.
-	if (t.isSuperBomb)
-		{ return 9; }
-	//return is used so the function ends. If one check passes, no other check should be made.
-	//The tile being a bomb means the actual danger level doesn't matter.
-	if (t.isBomb)
-		{ return 10; }
-
-	int danger = 0;
-	//Slowly calculates the danger level, and returns it.
-	for (int x = 1; x < 9; x++) {
-		const Tile z = Tile::getDir(t, x, allTiles);
-		if (z.isBomb)
-			{ danger += 1; }
-	}
-	return danger;
-}
-
-int Board::calculateDangerLevel(const int t) const {
-	return calculateDangerLevel(getTile(t));
-}
-
-int Board::calculateDangerAcross(const int t) const {
-	if (t <= 0) {
-		throwError("Board - calculateDangerAcross",
-			"Input a check to row " + std::to_string(t) + ".",
-			"No negative numbers, please.\nIf this was called as zero, I'm not doing the traditional 'zero means first value'.\nThis is made to be usable by people without a college degree in Computer Science.");
-	}
-
-	const int sz = szRng(allTiles);
-	int loc = t*Length;
-	int danger = 0;
-	if (loc > sz) {
-		throwError("Board - calculateDangerAcross",
-			"Tried to check row " + std::to_string(t) + ",\nin a board of size + " + std::to_string(sz) + ",\nwith rows of length " + std::to_string(Length) + ".\nThe calculated starting location is + " + std::to_string(loc) + ".",
-			 "See the problem?\nThe last possible row should be " + std::to_string(intDivide(sz, Length)) + ".\nMath can be hard, don't be discouraged by one failure!\nYou can make a functional mod, I know it!\n(...I really hope this is a modding error.)");
-	}
-
-	for (int x = 0; x < Length; x++) {
-		if (getTile(loc).isBomb)
-			{ danger += 1; }
-		loc += 1;
-	}
-	return danger;
-}
-
-int Board::calculateDangerVertical(const int t) const {
-	if (t <= 0) {
-		throwError("Board - calculateDangerVertical",
-			"Input a check to column " + std::to_string(t) + ".",
-			"Zero isn't 'first value' ok?!\nIf you want to do something to column 1, you call column 1!\n(Or did a negative number slip in? I'm only checking for failure here.)");
-	}
-	int loc = t;
-	int danger = 0;
-	if (loc > Length) {
-		throwError("Board - calculateDangerAcross",
-			"Tried to check column " + std::to_string(loc) + ",\nThe board is only " + std::to_string(Length) + " tiles long.",
-			"Even if you wanna cut certain spaces from the board,\nyou still need to leave those unused tiles on the board.\nThe functions that calculate where a 'row' is still need these to function.");
-	}
-
-	for (int x = 0; x < Height; x++) {
-		if (getTile(loc).isBomb)
-			{ danger += 1; }
-		loc += Length;
-	}
-
-	return danger;
-}
 
 Tile Board::getDir(const int t, const int dir) const {
 	return Tile::getDir(allTiles.at(t), dir, allTiles);
@@ -352,3 +283,80 @@ Tile Board::getTile(const int x) const {
 	return allTiles.at(x);
 }
 
+void Board::insertObject(const int obj, const int loc, const bool force) const {
+	Tile t = allTiles.at(loc);
+
+	if (t.obj != 0 || force)
+		{ t.obj = obj; }
+};
+
+void Board::insertInteraction(const int obj, const int loc, const bool noBlank) {
+	const Tile& t = allTiles.at(loc);
+	if (t.obj != 0 || noBlank)
+		{ interact(obj, t.obj); }
+}
+
+std::vector<int> Board::pathLoop(std::vector<int>& travelled, const std::vector<int>& currentPath, const int current, const int simpleChance) {
+	const Tile d = allTiles.at(current);
+	if (d.isExit)
+		{ return currentPath; }
+	std::vector<int> viable;
+
+	//Solid method to mix up path generation
+	std::vector<int> temp;
+	if (random(99) >= simpleChance) {
+		temp.push_back(d.North);
+		temp.push_back(d.East);
+		temp.push_back(d.South);
+		temp.push_back(d.West);
+	}
+	else
+		{ temp = d.getAllDirections(); }
+	int sz = size(temp);
+	for (int x = 0; x < sz; x++) {
+		const int t = temp.at(x);
+		if (t != outOfBounds && !contains(travelled, t) )
+			{ viable.push_back(t); }
+	}
+	//randomize direction, so we don't always go the same way until we hit a wall.
+	fisherShuffle(viable);
+	sz = size(viable);
+
+	//Need to make sure we don't create an accidental recursion.
+		//Passing the reference means dead branches list attempted progress. Good optimization.
+		//Also, WHY we're about to visit a square doesn't matter. Just that it's on the list.
+		//It is impossible to travel to any square adjacent to the previous tile. This should drastically improve path generation.
+	for (int x = 0; x < sz; x++)
+		{ travelled.push_back(viable.at(x)); }
+	for (int x = 0; x < sz; x++) {
+		const int t = viable.at(x);
+		//copies the list each loop.
+		std::vector<int> newPath = currentPath;
+		newPath.push_back(t);
+		std::vector<int> ret = pathLoop(travelled, newPath, t, simpleChance);
+		if (!ret.empty())
+			{ return ret; }
+	}
+
+	//Failsafe for a dead branch.
+	std::vector<int> none;
+	return none;
+}
+
+void Board::makePath(const int simpleChance) {
+	std::vector<int> travelled;
+	std::vector<int> path;
+	const int a = allTiles.at(Entrance).index;
+	travelled.push_back(a);
+	path = pathLoop(travelled, path, a, simpleChance);
+	const int sz = size(path);
+	for (int x = 0; x < sz; x++) {
+		Tile t = allTiles.at(path.at(x));
+		t.mainPath = true;
+		t.canReach = true;
+		//Safety redundancy
+		t.isBomb = false;
+		t.isSuperBomb = false;
+	}
+	mainPath = path;
+}

@@ -5,6 +5,7 @@
 #include <string>
 #include <map>
 #include "../ErrorHandler.h"
+#include "Program/Board/rng.h"
 
 
 //What we need:
@@ -14,32 +15,7 @@
     //Separate into different blocks, based on which mechanics they interact with.
 
 
-//Extra object type.
-    //Needs object ID,
-    //ability to be inserted into GenerateTreasure,
-    //and to run code of a different section.
-void additionalObjects() {
 
-};
-
-
-
-//Extra enemy type
-//TODO: to change bombs in Board to allow for multiple bomb types.
-//Needs bomb ID,
-//unique code interactions
-void additionalBomb() {
-
-};
-
-
-
-//Extra Tile type.
-//Not sure where I'm going to put the stuff for this.
-//Tile is massive and a little bloated.
-void additionalTile() {
-
-};
 
 Conditional::Conditional() {
     type = 0;
@@ -70,24 +46,13 @@ Conditional::Conditional(const std::string& type, const std::vector<std::string>
             "No conditional found",
             "Probably should've run 'isConditional' first.\nWait, all the methods that call this should...\nHow did you get here?!");
     }
-
     this -> trigger = trigger;
     redirect = -1;
     ifRedirect = -1;
     ID = -1;
 }
 
-bool isConditional(const std::string& t) {
-    if (t == "IF")
-        { return true; }
-    if (t == "ELSE")
-        { return true; }
-    if (t == "FOR")
-        { return true; }
-    if (t == "WHILE")
-        { return true; }
-    return false;
-}
+
 
 
 
@@ -102,9 +67,8 @@ bool Board::movePlayer(const int dir) {
         playerLocation = next.index;
         /*TODO: Move animation*/
     }
-    else {
-        Board::interact(0, next.obj);
-    }
+    else
+        { interact(0, next.obj); }
 
     return next.obj;
 };
@@ -121,7 +85,7 @@ bool Board::moveObject(Tile t1, Tile t2) {
 }
 
 void EventHandler::parseFlags(const std::vector<std::string>& flags) {
-    const int sz = flags.size();
+    const int sz = size(flags);
     for (int x = 0; x < sz; ++x) {
         //TODO: Make flags. All of them.
     }
@@ -239,7 +203,6 @@ void Board::movementHandler(const std::vector<int>& plannedMoves) {
 
 
 Event::Event(const int trigger, const int target, const int payload) {
-    this->trigger = trigger;
     this->target = target;
     this->payload = payload;
 
@@ -248,28 +211,70 @@ Event::Event(const int trigger, const int target, const int payload) {
     moreTargetData = -1;
     freeVar = 0;
     freeString = "";
+    ID = 0;
+
+}
+//Can attempt to unload an event that isn't running without throwing an error.
+//Allows for interrupt to be a safety check
+void EventHandler::interrupt(const int event) {
+    int sz = eventInterrupt.size();
+    int a = -1;
+    for (int x = 0; x < sz; x++) {
+        const Event& e = eventInterrupt.at(x);
+        if (e.ID == event) {
+            a = x;
+            break;
+        }
+    }
+    if (a == -1) {
+        throwError("EventHandler - interrupt",
+            "Interrupt event not found.",
+            "Guess you didn't load it in this scene.\n        What's an interrupt?\nI don't know! You're supposed to define it!");
+    }
+    else {
+        sz = runningEvents.size();
+        for (int x = 0; x < sz; x++) {
+            const Event& e = runningEvents.at(x);
+            if (e.ID == event) {
+                //TODO: figure out what info needs to be passed in here.
+                startEvent(e);
+            }
+        }
+    }
+
 
 }
 
-void Event::addPayload(const int p, Event m) {
-    m.additionalPayload = p;
+bool EventHandler::softStartEvent(const int event) {
+    bool ret = false;
+    int sz = size(runningEvents);
+    for (int x = 0; x < sz; x++) {
+        const Event& n = runningEvents.at(x);
+        if (n.ID == event)
+            { return ret; }
+    }
+
+    sz = unloadedEvents.size();
+
+    for (int x = 0; x < sz; x++) {
+        const Event& n = unloadedEvents.at(x);
+        if (n.ID == event) {
+            ret = true;
+            startEvent(n);
+            break;
+        }
+    }
+
+    if (!ret)
+        { throwError("EventHandler - softStartEvent",
+            "Event not loaded in scene.\nUnable to run event.",
+            "Huh, wonder why it's not loaded...\nWell, I have no clue what I'm supposed to do here!\n...Nothing! Yea, I'll do nothing."); }
+
+
+    return ret;
 }
 
-void Event::addInfo(const std::string& i, Event m) {
-    m.moreInfo = i;
-}
 
-void Event::addTargetData(const int t, Event m) {
-    m.moreTargetData = t;
-}
-
-void Event::addVar(const int v, Event m) {
-    m.freeVar = v;
-}
-
-void Event::addStr(const std::string& s, Event m) {
-    m.freeString = s;
-}
 
 
 void Event::safetyCheck(const int t, const Event& m) {
@@ -294,10 +299,14 @@ void Event::safetyCheck(const int t, const Event& m) {
 
 void Board::safetyCheck(const int t) const {
     if (t < 0 || t > 36) {
-        throw std::invalid_argument("Error: Invalid call in Board Mechanics.\nBoard attempted do a safety check of " + std::to_string(t) + ", which has no command.\nHey, how're you? Don't get discouraged, we all make mistakes! Just keep trying 'till you get it!\nNo one's watching you fail. Except if you shipped it already. You'd have to really mess up to let a Player see this message.");
+        throwError("EventHandler - safetyCheck (Board)",
+            "Board attempted do a safety check of " + std::to_string(t) + ", which has no command.",
+            "\nHey, how're you?\nDon't get discouraged, we all make mistakes! Just keep trying 'till you get it!(newbox)No one's watching you fail. Except if you shipped it already.\nYou'd have to really mess up to let a Player see this message.");
     }
     if (allTiles.size() != 0) {
-        throw std::invalid_argument("Error: Failed safety check in callFunction. Attempted to initialize Tiles for a Board that already had Tiles.\nMake a new Board for this! Or use the command to delete Tiles if you want a custom one.");
+        throwError("EventHandler - safetyCheck (Board)",
+            "Error: Failed safety check in callFunction. Attempted to initialize Tiles for a Board that already had Tiles.",
+            "Make a new Board for this! Or use the command to delete Tiles if you want a custom one.");
     }
 };
 
@@ -339,7 +348,7 @@ void Event::callFunction(const Event& lv, Board b) {
 
 void Event::callFunction(const Event& lv) {
     //Index of (almost) every command in the program.
-    switch (lv.trigger) {
+    switch (lv.payload) {
 
         //I'm going to start with what I know, I can sort later.
         //First trigger is for bombs!
@@ -531,13 +540,10 @@ void Event::callFunction(const Event& lv) {
             break;
 
         default:
-            throw std::invalid_argument("Error: Invalid call in Level Mechanics.\n" + lv.name + " was set to trigger at " + std::to_string(lv.trigger) + ", which is an invalid trigger.\nHey there, welcome to the crash screen. No one's watching, right? Let's just take a moment to chill.\nDon't push too hard, get burnt out and you'll never come back. Better to make slow, mediocre progress.\nTake a break. Or a nap. Your mind optimizes new skills while you sleep, and works on any problems still left unsolved. Just have it on your mind a bunch, and trust your brain! You'll get it eventually!");
+            throwError("EventHandler - callFunction",
+                lv.name + " was set to call event " + std::to_string(lv.payload) + ", which is an invalid trigger.",
+                "\nHey there, welcome to the crash screen.\nNo one's watching, right? Let's just take a moment to chill.\nDon't push too hard, get burnt out and you'll never come back.\nBetter to make slow, mediocre progress.\nTake a break. Or a nap.\nYour mind optimizes new skills while you sleep,\nand works on any problems still left unsolved.\nJust have it on your mind a bunch, and trust your brain!\nYou'll get it eventually!");
     }
-}
-
-InputStream::InputStream() {
-    x = 0;
-    y = 0;
 }
 
 InputStream::InputStream(const std::string& s) {
@@ -557,7 +563,7 @@ void InputStream::addCommand(const std::string& command) {
 }
 
 std::string InputStream::nextWord() {
-    if (x > lines.size()) {
+    if (x > totalLines) {
         throwError("InputStream - nextWord",
                 "Index out of bounds.\nThe last line of command did not end the program.",
                 "It should generate end commands automatically...\nAnd throw the error in whatever's calling nextWord.\nLet's figure out the source command!\nNull pointer, go!");
@@ -566,8 +572,11 @@ std::string InputStream::nextWord() {
     const std::vector<std::string>& line = lines.at(x);
 
     std::string ret = line.at(y);
-    if (y >= line.size())
-        { x++; y = 0; }
+    if (y >= thisLineLength) {
+        x++;
+        y = 0;
+        thisLineLength = line.at(x).size();
+    }
     else
         { y++; }
 
@@ -577,6 +586,7 @@ std::string InputStream::nextWord() {
 bool InputStream::notEnd() const {
     if (x >= lines.size() && y >= lines.at(x).size())
         { return false; }
+    //else
     return true;
 }
 
@@ -597,13 +607,19 @@ std::vector<std::vector<std::string>> separateLines(const std::string& a) {
             }
         }
         else {
-            if (ch >= 'a' && ch <= 'z')
-            { ch = toupper(ch); }
-            if(ch >= 'A' && ch <= 'Z')
-            { currentWord += ch; }
+            //All the potential
+            if (ch >= 'A' && ch <= 'Z')
+                { ch = tolower(ch); }
+            if ((ch >= 'a' && ch <= 'z') ||
+            (ch >= 0 && ch <= 9) ||
+            ch == '(' || ch == ')' || ch == '/')
+                { currentWord += ch; }
+
             if (ch == '\n') {
+                currentLine.push_back(currentWord);
                 ret.push_back(currentLine);
                 currentLine.clear();
+                currentWord = "";
             }
         }
     }
@@ -623,7 +639,7 @@ std::vector<std::string> separateWords(const std::string& a) {
         }
         else {
             if (ch >= 'a' && ch <= 'z')
-            { ch = toupper(ch); }
+            { ch = tolower(ch); }
             if(ch >= 'A' && ch <= 'Z') {
                 { currentWord += ch; }
             }
@@ -633,24 +649,31 @@ std::vector<std::string> separateWords(const std::string& a) {
 }
 
 bool isLoop(const std::string& currentWord) {
-    if (currentWord == "IF")
+    if (currentWord == "if" ||
+    currentWord == "else" ||
+    currentWord == "elseif" ||
+    currentWord == "while" ||
+    currentWord == "for")
         { return true; }
-    if (currentWord == "ELSE")
-        { return true; }
-    if (currentWord == "WHILE")
-        { return true; }
-    if (currentWord == "FOR")
-        { return true; }
+    //else
     return false;
 }
 
 
-void Board::insertObject(const int obj, const int loc, const Board& b) {
-    Tile t = b.allTiles.at(loc);
-    
-    if (t.obj != 0)
-        { interact(obj, t.obj); }
-    else
-        { t.obj = obj; }
 
-};
+bool comparesBool(const std::string& currentWord) {
+    if (currentWord == "equals" ||
+        currentWord == "and" ||
+        currentWord == "or" ||
+        currentWord == "not" ||
+        currentWord == "else" ||
+        currentWord == "nor" ||
+        currentWord == "nand")
+        { return true; }
+    //else
+    return false;
+}
+
+
+
+

@@ -7,4 +7,6 @@
 
 void throwError(std::string function, std::string errorMessage, std::string fluff);
 
+
+
 #endif //JIVEL_ERRORHANDLER_H

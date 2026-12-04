@@ -40,8 +40,7 @@ public:
 
 	explicit Tile();
 	static Tile makeoOB();
-	static Tile getTile(int x, int y, int length, const std::vector<Tile>& allTiles);
-	static std::vector<int> getAllDirections(const Tile& a);
+	static std::vector<int> getAllDirections();
 
 
 	//vars saved as part of the class
@@ -61,6 +60,9 @@ public:
 		//Future gimmicks might add more, not something to code in here.
     int obj;
 
+	//New addition. Let's there be more than one object.
+	int hiddenObj;
+
     //x,y on the board.
     int x;
     int y;
@@ -78,8 +80,6 @@ public:
 
 	//Planned to be flipped by Pathfinder
 	bool pathReveal;
-	bool objReveal;
-
 
     //saved for now, might be important later.
     int wallType;
@@ -87,7 +87,18 @@ public:
     bool canReach;
 
 	bool checkFlag(int ID) const;
+	void copyInfo(const Tile& a);
 };
+
+constexpr int dirNorth = 1;
+constexpr int dirNorthEast = 2;
+constexpr int dirEast = 3;
+constexpr int dirSouthEast = 4;
+constexpr int dirSouth = 5;
+constexpr int dirSouthWest = 6;
+constexpr int dirWest = 7;
+constexpr int dirNorthWest = 8;
+constexpr int outOfBounds = 0;
 
 
 #endif //TILE

@@ -1,0 +1,50 @@
+	Board Rules (basics)
+Contains the basic functions most boards will use. Different levels will add to the basic rules. Also allows for easy modding. This took so long since I basically codded a programming language into the game...
+
+objects player smallCrystal midCrystal bigCrystal bomb superbomb energyMeter toolkit toolkit toy minesweeper scanner revealedBomb tickingBomb brokenToy brokenSweeper pause
+end objects
+events addMeter subMeter damage startBomb pause place remove 
+end events
+
+interact player smallCrystal
+addMeter 2
+end interact
+
+interact player midCrystal
+addMeter 4
+end interact
+
+interact player bigCrystal
+addMeter 8
+end interact
+
+interact player bomb
+damage
+remove bomb
+place revealedBomb
+end interact
+
+interact player superbomb
+startBomb
+end interact
+
+interact smallCrystal smallCrystal
+remove smallCrystal
+place midCrystal
+end interact
+
+interact midCrystal midCrystal
+remove midCrystal
+place bigCrystal
+end interact
+
+interact toy bomb
+remove bomb
+place brokenToy
+end interact
+
+interact minesweeper bomb
+remove bomb
+place brokenSweeper
+end interact
+

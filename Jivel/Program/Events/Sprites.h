@@ -2,150 +2,87 @@
 #pragma once
 #include <vector>
 #include <string>
+#include "Library/CImag/CImg.h"
 
 #ifndef JIVEL_SPRITES_H
 #define JIVEL_SPRITES_H
 
-class Pixel {
-public:
-    Pixel();
-    Pixel(int R, int G, int B);
-    Pixel(int x, int y, int R, int G, int B);
-    int x;
-    int y;
+struct Pixel {
     int R;
     int G;
     int B;
-
-    void takeColor(const Pixel& sample);
-    void shift(int addX, int addY);
-};
-
-class BasePicture {
-
-    std::vector<Pixel> allColors;
-    //0 is for empty space, rest are allColors.at(x-1);
-    std::vector<std::vector<int>> lines;
-
-public:
-    BasePicture();
-    BasePicture(const std::vector<Pixel>& allColors, int vertical);
-    void setColor(int num, const Pixel& color);
-    void setLine(int line, const std::vector<int>& data);
-};
-
-class ImageData {
-    std::vector<Pixel> pixels;
-public:
-    ImageData();
-    ImageData copy();
-
-};
-
-ImageData copyImage(ImageData image);
-
-
-//Images to be loaded onto the screen.
-//Handler will be its own class. Might make a handler for each Board too.
-class Sprite {
-    int xLoc;
-    int yLoc;
-    ImageData image;
-
-    bool complexPicture;
-    std::vector<BasePicture> assembledSprite;
-
-public:
-    //Image ID is here to categorize multiple versions of the same image.
-    int imageID;
-
-    Sprite();
-    Sprite(int x, int y, const ImageData& pic, int ID);
-};
-
-class Animation {
-    std::string name;
-    int frameCount;
-    bool loop;
-    bool moves;
-    bool rotates;
-    int currentRotation;
-    std::vector<int> xMove;
-    std::vector<int> yMove;
-    std::vector<int> rotate;
-    std::vector<Sprite> sprites;
-    int frame;
-
-    void move();
-    void rotation();
-
-public:
-    Animation();
-    Animation(std::string name, int frameCount, bool loop);
-    Animation (std::string name, int frameCount, bool loop, std::vector<int> xMove, std::vector<int> yMove);
-    Animation (std::string name, int frameCount, bool loop, std::vector<int> xMove, std::vector<int> yMove, std::vector<int> rotate);
-
-    void forceMove(int x, int y);
-    void nextFrame();
-};
-
-class SpriteHandler {
-    std::vector<Sprite> unloadedSprites;
-    std::vector<Sprite> backgroundLayer;
-    std::vector<Sprite> mainLayer;
-    std::vector<Sprite> HUDLayer;
-
-
-public:
-    //Not having a shorthand for vectors is annoying.
-    SpriteHandler(std::vector<Sprite> unloaded,
-        std::vector<Sprite> layer1,
-        std::vector<Sprite> layer2,
-        std::vector<Sprite> layer3);
-
-    static void unloadSprite(SpriteHandler main, int layer, std::string image, int id);
-    static void addSprite(SpriteHandler main, int layer, std::string image, int id);
-};
-
-
-
-
-class asteroid {
-    int size;
-    int fused;
     int x;
     int y;
-    int velocity;
-    int angle;
 
-public:
-    asteroid();
-    asteroid(int size, int fused, int x, int y, int velocity, int angle);
-    static void collision(asteroid a, asteroid b);
-    void update() const;
+    Pixel();
+    Pixel(int R, int G, int B);
+    Pixel(int R, int G, int B, int x, int y);
 
+    static std::vector<Pixel> blankCanvas(int x, int y);
+};
+
+struct ImageData {
+    std::string picture;
+    ImageData();
+    explicit ImageData(const std::string& link);
+    int x;
+    int y;
+
+    //Returns a copy of the image, altered in some way.
+    ImageData resize(int factor) const;
+    ImageData flip() const;
+    ImageData rotate(bool right) const;
+    ImageData crop(int x1, int y1, int x2, int y2) const;
+    ImageData copy() const;
+    static ImageData manualConstruct(std::vector<Pixel> pixels, int x, int y);
+    static std::vector<Pixel> pixelData();
+
+    //Pretend to 'rip' part of an image, and reveal a different one behind it.
+       //Mostly for intro screen animations
+    ImageData destroyOverlay(const ImageData& original, const ImageData& rip, const ImageData& behind);
 
 };
 
-class Bell {
-    int bellType;
-    std::vector<Animation> nextLevelAnimations;
-    int frame;
-    int rotation;
 
-    std::vector<asteroid> asteroids;
-    bool galaxyBell;
-    bool galaxyRibbon;
-    bool galaxyFace;
+class Animation {
+    std::vector<ImageData> images;
+    ImageData currentImage;
+    int sz;
+    int currentFrame;
 
 public:
-    Bell();
-    Bell(int bellType);
-
+    explicit Animation(const std::vector<std::string>& allImages);
+    ImageData nextFrame();
+    ImageData seekFutureFrame(int frame);
 };
 
+//pre-coded images that will be selected randomly. Makes it easy to adjust the magic number.
+constexpr int loadingScreenImages = 5;
 
-void loadScreen(int type);
+//Super-duper overloaded function, mostly to make this the safest function to call.
+    //If players only try one function in the entire code, it'll likely be this one.
+    //This is a very, 'I know what you meant' way of doing things... maybe I'm pampering them too much.
+void loadScreen();
+void loadScreen(int preselectedImages);
+void loadScreen(const ImageData& picture);
+void loadScreen(const std::string& picture);
+void loadScreen(const ImageData& picture, int resize);
+void loadScreen(const std::string& picture, int resize);
+void loadScreen(const ImageData& picture, bool alternate);
+void loadScreen(const std::string& picture, bool alternate);
+void loadScreen(const ImageData& picture, bool alternate, int resize);
+void loadScreen(const std::string& picture, bool alternate, int resize);
+void loadScreen(const ImageData& picture, int resize, bool alternate);
+void loadScreen(const std::string& picture, int resize, bool alternate);
+
+//I AIN'T CODING ANOTHER OVERLOAD, FORMAT THIS ONE CORRECTLY.
+void loadScreenWithFlip(const ImageData& picture, const ImageData& flipPicture);
+void loadScreenWithFlip(const ImageData& picture, const ImageData& flipPicture, bool alternate);
+
+
+
+
+
 
 
 #endif //JIVEL_SPRITES_H

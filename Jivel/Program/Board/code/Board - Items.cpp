@@ -32,7 +32,7 @@ void Board::generateBombs(const int bombTotal, const int superBombType) {
 	//This feels wrong... defining a var, using itself to call a function...
 	//Should be empty at the start, right? Never checked until finished, so... null pointer shouldn't be an issue?
 	std::vector<int> notPath = findNotPath(1, notPath);
-	const int x = szRng(notPath);
+	const int x = size(notPath);
 
 	//Checks if there's more bombs to be generated than available tiles to bomb.
 	//If true, just makes all of them bombs.
@@ -54,7 +54,7 @@ void Board::generateBombs(const int bombTotal, const int superBombType) {
 
 	//Only 2 types currently, but I should probably make more later.
 	if (superBombType == 1 && allBombs.size() > 0) {
-		const int y = szRng(allBombs);
+		const int y = size(allBombs);
 		Tile z = allTiles.at(allBombs[y]);
 		z.isSuperBomb = true;
 		z.obj = 2;
@@ -84,8 +84,11 @@ void Board::generateBombs(const int bombTotal, const int superBombType) {
 
 //Mostly replaced by generateDepth, but I'll leave it in to see if I'll use it somewhere else.
 std::vector<int> Board::ableToReach(const int index, std::vector<int>& c) const {
-	if (index < 0)
-		{ throwError("Board - ableToReach","Index was negative","So, uhhh...\nGuess you can't reach that.\nWere you checking just to be sure?"); }
+	if (index < 0) {
+		throwError("Board - ableToReach",
+			"Index was negative",
+			"So, uh...\nGuess you can't reach that.\nWere you checking just to be sure?");
+	}
 	Tile a = allTiles.at(index);
 	if (a.inBounds && !a.isBomb && !a.canReach) {
 		a.canReach = true;
@@ -140,7 +143,7 @@ void Board::generateTreasure(const int tA, const int tB, const int tC) const {
 	std::vector<int> allSpaces;
 	allSpaces = ableToReach(Entrance, allSpaces);
 	fisherShuffle(allSpaces);
-	const int y = szRng(allSpaces);
+	const int y = size(allSpaces);
 	const int z = tA + tB + tC;
 	std::vector<int> allTreasures;
 	for (int x = 0; x < z; x++) {
@@ -163,7 +166,7 @@ void Board::generateTreasure(const int tA, const int tB, const int tC) const {
 		Tile k = allTiles.at(allSpaces[j]);
 		allSpaces.erase(allSpaces.begin() + j);
 		//Same as before, only for chosen objects.
-		j = szRng(allTreasures);
+		j = size(allTreasures);
 		k.obj = allTreasures[j];
 		allTreasures.erase(allTreasures.begin() + j);
 	};

@@ -14,7 +14,7 @@ LevelHandler::LevelHandler() {
 }
 
 int LevelHandler::getID(const std::string& obj) const {
-    const int objList = sz(assignedObjectVals);
+    const int objList = size(assignedObjectVals);
     for (int x = 0; x < objList; ++x) {
         if (objects[x] == obj)
             { return assignedObjectVals[x]; }
